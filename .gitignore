@@ -2,4 +2,10 @@ nifs/
 ifs_unpack
 ifs_unpack.exe
 ifs_unpack.pdb
+nifs_unpack
+nifs_unpack.exe
+nifs_unpack.pdb
+nifs_pack
+nifs_pack.exe
+nifs_pack.pdb
 *.o

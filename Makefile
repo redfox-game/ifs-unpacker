@@ -2,14 +2,16 @@ CC ?= cc
 CFLAGS ?= -O2 -Wall -Wextra
 LDLIBS ?= -lz
 
-TARGET = nifs_unpack
+all: nifs_unpack nifs_pack
 
-all: $(TARGET)
+nifs_unpack: nifs_unpack.c nifs_common.c nifs_common.h
+	$(CC) $(CFLAGS) -o $@ nifs_unpack.c nifs_common.c $(LDLIBS)
 
-$(TARGET): nifs_unpack.c
-	$(CC) $(CFLAGS) -o $@ $< $(LDLIBS)
+nifs_pack: nifs_pack.c nifs_common.c nifs_common.h
+	$(CC) $(CFLAGS) -o $@ nifs_pack.c nifs_common.c $(LDLIBS)
 
 clean:
-	rm -f $(TARGET) $(TARGET).exe $(TARGET).pdb
+	rm -f nifs_unpack nifs_unpack.exe nifs_unpack.pdb
+	rm -f nifs_pack nifs_pack.exe nifs_pack.pdb
 
 .PHONY: all clean

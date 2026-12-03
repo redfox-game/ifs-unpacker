@@ -191,3 +191,25 @@ for (k = 0; k < nsect; k++) {
 | 名字哈希 | NAME_A/NAME_B | 自定义 3 累加器哈希 |
 | 分块掩码 | 每块都有 | 仅压缩块有 |
 | 加密分块表 | 无 | 表本身加密 |
+
+## 9. 重打包
+
+从解包目录重建时，必须重算整条完整性链（任一处不对，客户端打开就会失败）：
+
+1. 每个 16 KiB 分片的 MD5（覆盖 `[0, archive_size)`，最后一片可不足 16 KiB）
+2. MD5 表末尾 16 字节 = `MD5(表体)`
+3. `header[124:140]` = `MD5(BET 整表)`（含 12 字节外层头）
+4. `header[140:156]` = `MD5(HET 整表)`
+5. `header[156:172]` = `MD5(header[0:156])`
+6. 位图 = 全 1（每个分片 1 字节）
+
+`nifs_unpack` 会在输出目录写 `.nifs-manifest.tsv`：
+
+```text
+NIFS1\t<sector_shift>
+<index>\t<flags>\t<extra>\t<name>
+```
+
+`nifs_pack` 用它保留条目顺序、flags 和 64 位附加字段；manifest 不存在时
+按目录树重建（附加字段置 0）。两种方式都会重新生成 `(listfile)`、HET/BET、
+分片 MD5、位图和头部 MD5，不依赖原包。
